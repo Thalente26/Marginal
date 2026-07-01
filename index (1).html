@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marginal · real‑time financial aid guardrails</title>
+  <!-- Font & Icons (FontAwesome for clean icons, no emojis) -->
+  <link rel="icon" type="image/png" href="mar-icon.PNG">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0b1a2f;
+      line-height: 1.5;
+    }
+
+    /* ----- color tokens (logo inspired: deep navy + gold/amber accent) ----- */
+    :root {
+      --navy: #0b1a2f;
+      --navy-light: #1a2f4a;
+      --gold: #d4a74a;
+      --gold-light: #e8c87a;
+      --gold-pale: #f5edda;
+      --white: #ffffff;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-600: #475569;
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ----- NAVBAR (sticky, seamless) ----- */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 26, 47, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(212, 167, 74, 0.2);
+      padding: 0.75rem 0;
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    .nav-brand img {
+      height: 36px;
+      width: auto;
+      filter: brightness(0) invert(1); /* assume logo is dark, we make it white */
+      /* if logo has color, remove filter and use original */
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .nav-links a {
+      transition: color 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-light);
+    }
+
+    .nav-cta {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold-light);
+      transform: scale(1.02);
+    }
+
+    /* ----- HERO (full viewport with bg placeholder) ----- */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: var(--navy);
+      /* placeholder background image — replace with your design */
+      background-image: url('bg-logo.png');
+      background-size: cover;
+      background-position: center;
+      background-blend-mode: overlay;
+      color: var(--white);
+      padding: 2rem 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      /*background: linear-gradient(135deg, rgba(11, 26, 47, 0.85) 0%, rgba(11, 26, 47, 0.5) 100%);*/
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      padding: 2rem 0;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(212, 167, 74, 0.18);
+      color: var(--gold-light);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      border: 1px solid rgba(212, 167, 74, 0.25);
+      margin-bottom: 1.8rem;
+    }
+
+    .hero h1 {
+      font-size: 3.8rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 span {
+      color: var(--gold-light);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 560px;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 0.9rem 2.5rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(212, 167, 74, 0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      padding: 0.9rem 2.2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 167, 74, 0.05);
+    }
+
+    /* ----- FEATURES / VIDEOS SECTION (explanatory) ----- */
+    .features {
+      padding: 5rem 0;
+      background: var(--white);
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title h2 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .section-title p {
+      color: var(--gray-600);
+      max-width: 600px;
+      margin: 0.8rem auto 0;
+      font-size: 1.1rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .feature-card {
+      background: var(--gray-100);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.25s;
+      border: 1px solid rgba(11, 26, 47, 0.04);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+    }
+
+    .video-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--navy-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      position: relative;
+      cursor: pointer;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .video-placeholder i {
+      font-size: 3.5rem;
+      color: var(--gold);
+      opacity: 0.8;
+      transition: 0.2s;
+    }
+
+    .video-placeholder:hover i {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .feature-body {
+      padding: 1.5rem 1.8rem 1.8rem;
+    }
+
+    .feature-body h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-body h3 i {
+      color: var(--gold);
+      font-size: 1.2rem;
+      width: 1.6rem;
+    }
+
+    .feature-body p {
+      color: var(--gray-600);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 0.8rem;
+      background: var(--gold-pale);
+      color: var(--navy);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.9rem;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ----- CONTACT / FORM (interactive, formspree) ----- */
+    .contact-section {
+      padding: 5rem 0;
+      background: var(--gray-100);
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .contact-info h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 1rem;
+    }
+
+    .contact-info p {
+      color: var(--gray-600);
+      margin-bottom: 1.8rem;
+      font-size: 1.05rem;
+    }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      color: var(--navy);
+    }
+
+    .contact-detail i {
+      width: 2rem;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .contact-form {
+      background: var(--white);
+      padding: 2.5rem;
+      border-radius: 28px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(11, 26, 47, 0.04);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      background: var(--gray-100);
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(212, 167, 74, 0.15);
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-submit {
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      padding: 1rem 2.8rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .form-submit:hover {
+      background: var(--gold);
+      color: var(--navy);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(212, 167, 74, 0.2);
+    }
+
+    /* ----- footer ----- */
+    .footer {
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.6);
+      padding: 2rem 0;
+      border-top: 1px solid rgba(212, 167, 74, 0.1);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .footer span {
+      color: var(--gold-light);
+    }
+
+    /* responsive */
+    @media (max-width: 900px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+      .nav-links {
+        gap: 1.2rem;
+        font-size: 0.9rem;
+      }
+      .container {
+        padding: 0 1.2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+      .nav-container {
+        flex-direction: column;
+        gap: 0.8rem;
+        align-items: flex-start;
+      }
+      .nav-links {
+        flex-wrap: wrap;
+        gap: 0.8rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav>
+    <div class="container nav-container">
+      <div class="nav-brand">
+        <!-- logo placeholder: replace src with your actual logo (white variant or use filter) -->
+        <img src="mar-icon.PNG" alt="Marginal logo" />
+        Marginal
+      </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#contact">Contact</a>
+        <a href="#" class="nav-cta"><i class="fas fa-arrow-right" style="margin-right: 6px;"></i>Pilot</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO (bg placeholder) -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="hero-badge"><i class="fas fa-shield-alt" style="margin-right: 6px;"></i> Real‑time financial aid guardrails</div>
+      <h1>Stop aid loss <span>before</span> it happens.</h1>
+      <p>1 in 3 community college students lose aid due to schedule changes they didn't know would cost them. <strong>Marginal</strong> warns at every decision point.</p>
+      <div class="hero-buttons">
+        <a href="#contact" class="btn-primary"><i class="fas fa-paper-plane"></i> Start pilot</a>
+        <a href="#features" class="btn-outline"><i class="fas fa-play-circle"></i> See how</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES / VIDEOS -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>Guardrails that <span style="color: var(--gold);">work</span></h2>
+        <p>Dollar‑specific warnings, SAP monitoring, advisor queues, and automated R2T4 - all in one platform.</p>
+      </div>
+      <div class="feature-grid">
+
+        <!-- Dollar-specific -->
+        <div class="feature-card">
+          <div class="video-placeholder" onclick="alert('🔗 video: Dollar‑specific warnings demo')">
+            <i class="fas fa-play-circle"></i>
+          </div>
+          <div class="feature-body">
+            <h3><i class="fas fa-dollar-sign"></i> Dollar‑specific warnings</h3>
+            <p>“Dropping MATH 101 reduces your Pell by $1,847 and leaves a $640 balance due.” Not a flag - a number.</p>
+            <span class="feature-tag"><i class="far fa-clock"></i> real‑time</span>
+          </div>
+        </div>
+
+        <!-- SAP monitoring -->
+        <div class="feature-card">
+          <div class="video-placeholder" onclick="alert('🔗 video: Proactive SAP monitoring demo')">
+            <i class="fas fa-play-circle"></i>
+          </div>
+          <div class="feature-body">
+            <h3><i class="fas fa-chart-line"></i> Proactive SAP</h3>
+            <p>Mid‑semester alerts when completion rate drifts toward 67% federal floor - while there is still time to act.</p>
+            <span class="feature-tag"><i class="fas fa-bell"></i> early warning</span>
+          </div>
+        </div>
+
+        <!-- Advisor dashboard -->
+        <div class="feature-card">
+          <div class="video-placeholder" onclick="alert('🔗 video: Advisor risk dashboard demo')">
+            <i class="fas fa-play-circle"></i>
+          </div>
+          <div class="feature-body">
+            <h3><i class="fas fa-users"></i> Advisor dashboard</h3>
+            <p>Live queue of every at‑risk student, ranked by urgency, with exact scenario attached. One screen replaces three systems.</p>
+            <span class="feature-tag"><i class="fas fa-sort-amount-down"></i> priority</span>
+          </div>
+        </div>
+
+        <!-- R2T4 automation -->
+        <div class="feature-card">
+          <div class="video-placeholder" onclick="alert('🔗 video: R2T4 automation demo')">
+            <i class="fas fa-play-circle"></i>
+          </div>
+          <div class="feature-body">
+            <h3><i class="fas fa-calculator"></i> R2T4 automation</h3>
+            <p>Return to Title IV calculation runs automatically, flags refunds due to COD - with audit‑ready documentation.</p>
+            <span class="feature-tag"><i class="fas fa-file-alt"></i> audit‑ready</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / FORM (interactive, Formspree) -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3>Ready to run a <span style="color: var(--gold);">pilot</span>?</h3>
+          <p>We're selecting 2 community college partners for a semester‑long pilot. Spots are limited.</p>
+          <div class="contact-detail"><i class="fas fa-building"></i> 2 colleges · 1 semester</div>
+          <div class="contact-detail"><i class="fas fa-tag"></i> $8–15 per enrolled student</div>
+          <div class="contact-detail"><i class="fas fa-plug"></i> Banner · Colleague · Jenzabar · PeopleSoft</div>
+          <div class="contact-detail"><i class="fas fa-calendar-alt"></i> 6-8 week integration</div>
+          <div style="margin-top: 2rem; background: var(--gold-pale); padding: 1.2rem; border-radius: 20px; border-left: 4px solid var(--gold);">
+            <p style="font-weight: 500; color: var(--navy);"><i class="fas fa-quote-left" style="color: var(--gold); margin-right: 6px;"></i>We spend more time on emergency appeals than on proactive advising. A tool that catches the problem at registration would change everything.</p>
+            <p style="font-size: 0.8rem; color: var(--gray-600);">- Financial Aid Director, Midwest community college</p>
+          </div>
+        </div>
+
+        <!-- FORM (Formspree) -->
+        <div class="contact-form">
+          <form action="https://formspree.io/f/yourFormID" method="POST">
+            <div class="form-group">
+              <label for="firstName"><i class="fas fa-user" style="margin-right: 6px; color: var(--gold);"></i> First Name</label>
+              <input type="text" id="firstName" name="firstName" placeholder="e.g. Alex" required />
+            </div>
+            <div class="form-group">
+              <label for="email"><i class="fas fa-envelope" style="margin-right: 6px; color: var(--gold);"></i> E‑mail</label>
+              <input type="email" id="email" name="email" placeholder="director@college.edu" required />
+            </div>
+            <div class="form-group">
+              <label for="message"><i class="fas fa-comment" style="margin-right: 6px; color: var(--gold);"></i> Message</label>
+              <textarea id="message" name="message" placeholder="Tell us about your institution, current challenges, or interest in the pilot." required></textarea>
+            </div>
+            <button type="submit" class="form-submit"><i class="fas fa-paper-plane"></i> Submit</button>
+            <p style="margin-top: 0.8rem; font-size: 0.75rem; color: var(--gray-600);">We'll respond within 1 business day.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p><span>Marginal</span> · real‑time financial aid guardrails · © 2026</p>
+      <p style="margin-top: 0.3rem; font-size: 0.8rem;">Built for community colleges · Title III & V eligible</p>
+    </div>
+  </footer>
+
+  <!-- small interaction: placeholder for video click (already alert) -->
+  <script>
+    // any additional interactivity can be added here
+    // formspree will handle submission, we just keep the action.
+    // If you want to replace the alert with actual video modals, you can.
+    console.log('Marginal · ready');
+  </script>
+</body>
+</html>
